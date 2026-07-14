@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دهکده جنگ | Village Wars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="loading-screen">
+    <div class="loading-emblem">⚔️</div>
+    <div class="loading-title">دهکده جنگ</div>
+    <div class="loading-bar-track"><div class="loading-bar-fill" id="loadingFill"></div></div>
+  </div>
+
+  <div id="game-root" class="hidden">
+
+    <!-- ===== نوار بالا: منابع ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-emblem">⚔️</span>
+        <span class="brand-name">دهکده جنگ</span>
+      </div>
+
+      <div class="resource-bar">
+        <div class="resource-pill gold">
+          <span class="resource-icon">💰</span>
+          <div class="resource-info">
+            <span class="resource-value" id="goldValue">0</span>
+            <div class="resource-cap-track"><div class="resource-cap-fill" id="goldFill"></div></div>
+          </div>
+        </div>
+        <div class="resource-pill elixir">
+          <span class="resource-icon">🧪</span>
+          <div class="resource-info">
+            <span class="resource-value" id="elixirValue">0</span>
+            <div class="resource-cap-track"><div class="resource-cap-fill" id="elixirFill"></div></div>
+          </div>
+        </div>
+        <div class="resource-pill gems">
+          <span class="resource-icon">💎</span>
+          <div class="resource-info">
+            <span class="resource-value" id="gemValue">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="th-badge" id="thBadge" title="سطح دهکده مرکزی">
+          <span class="th-emoji">🏰</span>
+          <span id="thLevelLabel">سطح ۱</span>
+        </button>
+        <button class="icon-btn danger" id="attackBtn" title="حمله به دشمن">⚔️ حمله</button>
+        <button class="icon-btn" id="resetBtn" title="شروع دوباره">↺</button>
+      </div>
+    </header>
+
+    <!-- ===== بدنه اصلی ===== -->
+    <main class="game-body">
+
+      <!-- زمین بازی -->
+      <section class="village-wrap">
+        <canvas id="villageCanvas"></canvas>
+        <div class="toast-layer" id="toastLayer"></div>
+      </section>
+
+      <!-- پنل ساخت -->
+      <aside class="build-panel">
+        <div class="panel-tabs">
+          <button class="tab-btn active" data-tab="build">🧱 ساخت‌وساز</button>
+          <button class="tab-btn" data-tab="army">⚔️ سربازان</button>
+        </div>
+
+        <div class="tab-content" id="tab-build">
+          <div class="building-list" id="buildingList"></div>
+        </div>
+
+        <div class="tab-content hidden" id="tab-army">
+          <p class="army-hint">سربازان را برای حمله به دشمن آموزش بده. هر سرباز ظرفیت پادگان اشغال می‌کند.</p>
+          <div class="building-list" id="armyList"></div>
+          <div class="army-capacity">
+            ظرفیت سپاه: <span id="armyCapUsed">0</span> / <span id="armyCapMax">0</span>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- ===== پنل اطلاعات ساختمان انتخاب‌شده ===== -->
+    <div id="buildingInfoPanel" class="building-info hidden">
+      <button class="close-x" id="closeInfoPanel">✕</button>
+      <div class="info-header">
+        <span class="info-emoji" id="infoEmoji"></span>
+        <div>
+          <div class="info-name" id="infoName"></div>
+          <div class="info-level" id="infoLevel"></div>
+        </div>
+      </div>
+      <div class="info-stats" id="infoStats"></div>
+      <div class="upgrade-row" id="upgradeRow">
+        <button class="upgrade-btn" id="upgradeBtn"></button>
+        <button class="sell-btn" id="sellBtn">فروش 🪙</button>
+      </div>
+      <div class="upgrade-progress hidden" id="upgradeProgress">
+        <div class="upgrade-progress-track"><div class="upgrade-progress-fill" id="upgradeProgressFill"></div></div>
+        <span id="upgradeTimeLabel"></span>
+      </div>
+    </div>
+
+    <!-- ===== مودال حمله ===== -->
+    <div id="attackModal" class="modal-overlay hidden">
+      <div class="modal-box battle-box">
+        <h2>🗺️ نقشه جنگ</h2>
+        <canvas id="enemyCanvas"></canvas>
+        <div class="battle-controls">
+          <div class="battle-troops" id="battleTroops"></div>
+          <div class="battle-buttons">
+            <button class="modal-btn" id="autoAttackBtn">⚡ حمله خودکار</button>
+            <button class="modal-btn secondary" id="retreatBtn">🏳️ عقب‌نشینی</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== مودال نتیجه نبرد ===== -->
+    <div id="resultModal" class="modal-overlay hidden">
+      <div class="modal-box result-box">
+        <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+        <h2 id="resultTitle">پیروزی!</h2>
+        <div class="result-loot" id="resultLoot"></div>
+        <button class="modal-btn" id="resultCloseBtn">بازگشت به دهکده</button>
+      </div>
+    </div>
+
+    <!-- ===== مودال پیام (کمبود منابع و ...) ===== -->
+    <div id="messageModal" class="modal-overlay hidden">
+      <div class="modal-box message-box">
+        <p id="messageText"></p>
+        <button class="modal-btn" id="messageCloseBtn">باشه</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
